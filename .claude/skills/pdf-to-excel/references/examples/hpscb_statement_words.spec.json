@@ -1,0 +1,37 @@
+{
+  "_comment": "Proportional-font bank statement (H P State Co-op Bank 'Account Statement'). Words mode: column ranges are x-coordinates in points; a word belongs to the column containing its centre. Wrapped descriptions are appended to the previous row.",
+  "sheet": "Statement",
+  "mode": "words",
+  "row_start": "^\\d+ \\d{2}/\\d{2}/\\d{4} ",
+  "dr_negative": true,
+  "continuation": "append",
+  "continuation_join": " ",
+  "columns": [
+    {"name": "SR.NO",       "x_start": 55,  "x_end": 95,  "type": "text", "required": true},
+    {"name": "DATE",        "x_start": 95,  "x_end": 150, "type": "date", "format": "%d/%m/%Y", "required": true},
+    {"name": "DESCRIPTION", "x_start": 150, "x_end": 340, "type": "text"},
+    {"name": "CREDIT",      "x_start": 340, "x_end": 420, "type": "amount"},
+    {"name": "DEBIT",       "x_start": 420, "x_end": 480, "type": "amount"},
+    {"name": "BALANCE",     "x_start": 480, "x_end": 570, "type": "amount", "required": true}
+  ],
+  "running_balance": {"balance": "BALANCE", "plus": ["CREDIT"], "minus": ["DEBIT"]},
+  "subtotals": [
+    {"name": "Total", "regex": "^Total : (?P<cr>\\S+) (?P<dr>\\S+) (?P<bal>\\S+)$", "kind": "cumulative", "grand_total": true,
+     "map": {"cr": "CREDIT", "dr": "DEBIT", "bal": "__balance__"}}
+  ],
+  "meta": {
+    "Bank": "^BANK NAME (.+)$",
+    "Branch": "^BRANCH NAME (.+)$",
+    "Account Number": "^ACCOUNT NUMBER (.+)$",
+    "Account Type": "^ACCOUNT TYPE (.+)$",
+    "Account Currency": "^ACCOUNT CURRENCY (.+)$",
+    "Account Holder": "^ACCOUNT HOLDER'S NAME (.+)$",
+    "Request Date": "^REQUEST DATE (.+)$",
+    "From Date": "^FROM DATE (.+)$",
+    "To Date": "^TO DATE (.+)$"
+  },
+  "skip": [
+    "^Account Statement$",
+    "^SR\\.NO DATE DESCRIPTION CREDIT DEBIT BALANCE$"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "Indian Overseas Bank CBS 'REP27' transaction register printed from the browser (monospaced, 132-col grid). Verified 2026-12-03 on 2 statements, 5,730 rows, 0 mismatches.",
+  "sheet": "Transactions",
+  "mode": "grid",
+  "row_start": "^\\d{2}-\\d{2}-\\d{4}",
+  "row_length": 117,
+  "dr_negative": true,
+  "columns": [
+    {"name": "Date",         "start": 0,   "end": 10,  "type": "date", "format": "%d-%m-%Y", "required": true},
+    {"name": "Tran Id",      "start": 10,  "end": 19,  "type": "text", "required": true},
+    {"name": "Ref Num",      "start": 19,  "end": 31,  "type": "text"},
+    {"name": "Particulars",  "start": 31,  "end": 57,  "type": "text"},
+    {"name": "Debit Amt.",   "start": 57,  "end": 75,  "type": "amount"},
+    {"name": "Credit Amt.",  "start": 75,  "end": 95,  "type": "amount"},
+    {"name": "Balance Amt.", "start": 95,  "end": 117, "type": "amount", "required": true},
+    {"name": "Contra Date",  "start": 117, "end": 132, "type": "text"}
+  ],
+  "exactly_one": [["Debit Amt.", "Credit Amt."]],
+  "running_balance": {"balance": "Balance Amt.", "plus": ["Credit Amt."], "minus": ["Debit Amt."]},
+  "opening": {"regex": "^ {9}Account Opening balance : +(?P<amount>[\\d.]+(?:CR|DR))$"},
+  "subtotals": [
+    {"name": "Brought Forward", "regex": "^ {9}Brought Forward :.{31}(?P<dr>.{20})(?P<cr>.{22})(?P<bal>.{24})$",
+     "kind": "cumulative", "map": {"dr": "Debit Amt.", "cr": "Credit Amt.", "bal": "__balance__"},
+     "include_opening": {"if_positive": "Credit Amt.", "if_negative": "Debit Amt."}},
+    {"name": "Total(Curr. INR)", "regex": "^ {9}Total\\(Curr\\. INR\\) :.{30}(?P<dr>.{20})(?P<cr>.{22})(?P<bal>.{24})$",
+     "kind": "cumulative", "grand_total": true, "map": {"dr": "Debit Amt.", "cr": "Credit Amt.", "bal": "__balance__"},
+     "include_opening": {"if_positive": "Credit Amt.", "if_negative": "Debit Amt."}}
+  ],
+  "meta": {
+    "Account Number": "^Account Number +:(\\S+)",
+    "Account Name": "^Account Number +:\\S+ +(.+)$",
+    "Branch": "^Service OutLet +:(.+)$",
+    "Report Period": "^ *Report for the Period +:(.+)$",
+    "Report To": "^Report To +:(.+)$"
+  },
+  "skip": [
+    "^-+$",
+    "^REP\\d+$",
+    "^ \\d\\d-\\d\\d-\\d{4} \\d\\d:\\d\\d:\\d\\d +INDIAN OVERSEAS BANK, .+ +Page \\d+$",
+    "^ +.+REGISTER$",
+    "^Date +Tran +Ref Num +Particulars +Debit Amt\\. +Credit Amt\\. +Balance Amt\\. +Contra$",
+    "^Id +Date$",
+    "^\\*\\*\\* +\\d+ pages printed\\. End of report \\*\\*\\* +Signature$",
+    "^ +Manager/Chief Manager$",
+    "^ +Date :\\d\\d-\\d\\d-\\d{4}$",
+    "^Transaction Details Page \\d+ of \\d+$",
+    "^https://\\S+ \\d\\d/\\d\\d/\\d{4}$"
+  ]
+}
